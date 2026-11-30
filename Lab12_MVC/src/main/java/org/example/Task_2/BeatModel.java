@@ -24,8 +24,10 @@ public class BeatModel implements BeatModelInterface, MetaEventListener {
     @Override
     public void on() {
         System.out.println("Starting the sequencer");
-        if (sequencer != null) sequencer.start();
-        setBPM(90);
+        if (sequencer != null) {
+            sequencer.start();
+            if (getBPM() == 0) setBPM(90);
+        }
     }
 
     @Override
@@ -38,7 +40,12 @@ public class BeatModel implements BeatModelInterface, MetaEventListener {
     public void setBPM(int bpm) {
         this.bpm = bpm;
         if (sequencer != null && bpm > 0) {
-            sequencer.setTempoInBPM(getBPM());
+            sequencer.setTempoInBPM(bpm);
+            if (sequencer.isRunning()) {
+                sequencer.stop();
+                sequencer.setTickPosition(0);
+                sequencer.start();
+            }
         }
         notifyBPMObservers();
     }
